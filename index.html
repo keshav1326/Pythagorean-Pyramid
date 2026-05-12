@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Name Pyramid</title>
+
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(45deg, #2980b9, #6dd5fa, #ffffff);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 95vh;
+        }
+
+        .container {
+            text-align: center;
+            background-color: rgba(255, 255, 255, 0.9);
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            width: 400px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        h1 {
+            color: #2980b9;
+            margin-bottom: 20px;
+        }
+
+        label {
+            font-size: 14px;
+            color: #555;
+            display: block;
+            margin-top: 15px;
+        }
+
+        input {
+            padding: 10px;
+            margin: 8px 0;
+            width: 80%;
+            box-sizing: border-box;
+            border: 1px solid #3498db;
+            border-radius: 5px;
+            color: #333;
+            font-size: 16px;
+        }
+
+        button {
+            padding: 12px 20px;
+            background: linear-gradient(45deg, #4caf50, #45a049);
+            color: #fff;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            background: linear-gradient(45deg, #45a049, #4caf50);
+        }
+
+        .result {
+            margin-top: 25px;
+        }
+
+        .name-title {
+            font-size: 22px;
+            font-weight: bold;
+            color: #2980b9;
+            margin-bottom: 18px;
+            text-transform: uppercase;
+        }
+
+        .line {
+            font-size: 22px;
+            font-weight: bold;
+            margin: 8px 0;
+            letter-spacing: 4px;
+            color: #333;
+            word-break: break-word;
+        }
+
+        .final {
+            color: #e74c3c;
+            font-size: 30px;
+        }
+
+        @media(max-width:500px){
+
+            .container{
+                width:90%;
+                padding:20px;
+            }
+
+            .line{
+                font-size:18px;
+                letter-spacing:3px;
+            }
+
+            .final{
+                font-size:26px;
+            }
+
+            .name-title{
+                font-size:18px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+
+        <h1>Pythagorean Pyramid</h1>
+
+        <label>Enter Full Name</label>
+
+        <input 
+            type="text" 
+            id="fullName" 
+            placeholder="Enter your full name"
+        >
+
+        <br>
+
+        <button onclick="generatePyramid()">
+            Calculate
+        </button>
+
+        <div class="result" id="result"></div>
+
+    </div>
+
+    <script>
+
+        const numerologyMap = {
+            A:1, J:1, S:1,
+            B:2, K:2, T:2,
+            C:3, L:3, U:3,
+            D:4, M:4, V:4,
+            E:5, N:5, W:5,
+            F:6, O:6, X:6,
+            G:7, P:7, Y:7,
+            H:8, Q:8, Z:8,
+            I:9, R:9
+        };
+
+        function reduceToSingleDigit(num){
+
+            while(num > 9){
+
+                num = num
+                    .toString()
+                    .split('')
+                    .reduce((a,b) => a + Number(b), 0);
+            }
+
+            return num;
+        }
+
+        function getNameNumbers(name){
+
+            let output = "";
+
+            name = name
+                .toUpperCase()
+                .replace(/\s+/g,'');
+
+            for(let char of name){
+
+                if(numerologyMap[char]){
+                    output += numerologyMap[char];
+                }
+            }
+
+            return output;
+        }
+
+        function nextLine(str){
+
+            let result = "";
+
+            for(let i=0; i<str.length-1; i++){
+
+                let a = Number(str[i]);
+                let b = Number(str[i+1]);
+
+                let sum = a + b;
+
+                if(sum > 9){
+                    sum = reduceToSingleDigit(sum);
+                }
+
+                result += sum.toString();
+            }
+
+            return result;
+        }
+
+        function generatePyramid(){
+
+            const input = document
+                .getElementById("fullName")
+                .value
+                .trim();
+
+            const resultDiv = document
+                .getElementById("result");
+
+            resultDiv.innerHTML = "";
+
+            if(!input){
+                alert("Please enter full name");
+                return;
+            }
+
+            let current = getNameNumbers(input);
+
+            if(current.length < 2){
+                alert("Enter a valid name");
+                return;
+            }
+
+            let lines = [];
+
+            lines.push(current);
+
+            while(current.length > 2){
+
+                current = nextLine(current);
+
+                lines.push(current);
+            }
+
+            let html = `
+                <div class="name-title">
+                    ${input}
+                </div>
+            `;
+
+            lines.forEach((line,index)=>{
+
+                html += `
+                    <div class="line ${index === lines.length-1 ? 'final' : ''}">
+                        ${line.split('').join(' ')}
+                    </div>
+                `;
+            });
+
+            resultDiv.innerHTML = html;
+        }
+
+        // ENTER KEY SUPPORT
+        document
+            .getElementById("fullName")
+            .addEventListener("keypress", function(event){
+
+                if(event.key === "Enter"){
+                    generatePyramid();
+                }
+            });
+
+    </script>
+
+</body>
+</html>
